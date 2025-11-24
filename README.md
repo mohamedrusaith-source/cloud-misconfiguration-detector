@@ -1,115 +1,132 @@
-# Cloud Misconfiguration Detector 🔍☁️
+Cloud Misconfiguration Detector 🔍☁️
 
-[![Python Version](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A CLI tool to detect security misconfigurations in cloud environments (AWS, Azure, GCP).
 
-## Features
 
-- 🔍 Scans AWS for common security misconfigurations
-- ⚠️ Identifies critical issues like public S3 buckets, open security groups
-- 📊 Generates detailed reports in JSON and CSV formats
-- 🛡️ Provides remediation guidance for each finding
-- 🚀 Lightweight and easy to use
+A CLI tool to detect security misconfigurations across AWS, Azure, and GCP using a unified rule engine.
 
-## Installation
+Features
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/<your-username>/cloud-misconfiguration-detector.git
-   cd cloud-misconfiguration-detector
-   ```
+🔍 Scans AWS, Azure, and GCP for common misconfigurations
 
-2. **Create virtual environment**:
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # Linux/Mac
-   venv\Scripts\activate    # Windows
-   ```
+⚠️ Detects issues like public buckets, exposed VMs, open firewalls, weak IAM permissions
 
-3. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
+📊 Generates detailed reports in JSON and CSV formats
 
-## AWS Setup
+🛡️ Provides remediation guidance for every finding
 
-1. **Create IAM user**:
-   - Go to AWS IAM Console
-   - Create user with programmatic access
-   - Attach `SecurityAudit` policy
+🚀 Lightweight, fast, and fully rule-driven (via rules.yaml)
 
-2. **Configure credentials**:
-   ```bash
-   # Option 1: Environment variables
-   export AWS_ACCESS_KEY_ID=<YOUR_KEY>
-   export AWS_SECRET_ACCESS_KEY=<YOUR_SECRET>
-   export AWS_DEFAULT_REGION=us-east-1
-   
-   # Option 2: AWS CLI configuration
-   aws configure
-   ```
+Installation
 
-## Usage
+Clone the repository:
 
-```bash
-# Basic scan (all services)
-python cli.py
+git clone https://github.com/<your-username>/cloud-misconfiguration-detector.git
+cd cloud-misconfiguration-detector
 
-# Scan specific services
-python cli.py --services s3 ec2
 
-# Generate JSON report
-python cli.py --output json
+Create virtual environment:
 
-# Generate CSV report
-python cli.py --output csv
-```
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
+venv\Scripts\activate    # Windows
 
-## Sample Output
 
-```
-Cloud Misconfiguration Detector
-Automated Cloud Security Scanner - Detect misconfigurations in your cloud environment
-================================================================================
+Install dependencies:
 
-Scanning AWS Environment...
+pip install -r requirements.txt
+
+Cloud Credential Setup
+AWS Setup
+
+Create IAM user
+
+Go to AWS IAM
+
+Programmatic access
+
+Attach policy: SecurityAudit
+
+Configure credentials:
+
+export AWS_ACCESS_KEY_ID=<KEY>
+export AWS_SECRET_ACCESS_KEY=<SECRET>
+export AWS_DEFAULT_REGION=us-east-1
+
+# or
+aws configure
+
+Azure Setup
+
+Login using Azure CLI:
+
+az login
+
+
+You can scan all subscriptions or specify one.
+
+GCP Setup
+
+Provide service account credentials:
+
+export GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json
+
+
+Or rely on gcloud auth application-default login and default ADC.
+
+Usage
+Scan all cloud providers
+python main.py --provider all
+
+Scan only AWS
+python main.py --provider aws
+
+Scan Azure with specific services
+python main.py --provider azure --azure-services storage network
+
+Scan GCP with specific services
+python main.py --provider gcp --gcp-project my-project --gcp-services compute storage
+
+Generate reports
+python main.py --provider all --output json --file findings.json
+python main.py --provider aws --output csv --file aws_report.csv
+
+Sample Output
+Automated Cloud Misconfiguration Scanner
+=========================================
+
+=== Running AWS Scanner ===
 
 Cloud Security Scan Results:
 ======================================================================
 Cloud: AWS
 Service: S3
-Resource: my-public-bucket
+Resource: prod-bucket
 Severity: CRITICAL
 Rule: AWS-S3-002
-Issue: Bucket has public ACL
-Remediation: Remove public ACLs
+Issue: Bucket ACL allows public access
+Remediation: Remove public access and audit permissions
 ----------------------------------------------------------------------
-...
-```
 
-## Supported Checks
+Supported Checks (Examples)
+Cloud	Service	Rule ID	Description	Severity
+AWS	S3	AWS-S3-001	Public access block disabled	Critical
+AWS	EC2	AWS-EC2-001	Security group open to world	High
+AWS	IAM	AWS-IAM-001	MFA disabled for user	High
+Azure	Storage	AZ-ST-001	Public container access enabled	High
+Azure	NSG	AZ-NSG-002	Inbound rule open to internet	Critical
+GCP	VMs	GCP-VM-001	VM exposes public IP	High
+GCP	Firewall	GCP-FW-001	0.0.0.0/0 allowed inbound	Critical
+Contributing
 
-| Service | Rule ID         | Description                           | Severity  |
-|---------|-----------------|---------------------------------------|-----------|
-| S3      | AWS-S3-001      | Public access block not configured    | Critical  |
-| S3      | AWS-S3-002      | Bucket has public ACL                 | Critical  |
-| S3      | AWS-S3-003      | Server-side encryption not enabled    | Medium    |
-| EC2     | AWS-EC2-001     | Open security group to internet       | High      |
-| IAM     | AWS-IAM-001     | MFA not enabled for user              | High      |
-| IAM     | AWS-IAM-002     | Old access keys (>90 days)            | Medium    |
+Fork this repository
 
-## Contributing
+Create a feature branch
 
-Contributions are welcome! Please follow these steps:
+Commit changes
 
-1. Fork the repository
-2. Create a new branch (`git checkout -b feature/your-feature`)
-3. Commit your changes (`git commit -am 'Add some feature'`)
-4. Push to the branch (`git push origin feature/your-feature`)
-5. Open a pull request
+Push and open a pull request
 
-## License
+License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See the LICENSE file for details.

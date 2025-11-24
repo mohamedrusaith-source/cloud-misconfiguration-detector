@@ -1,0 +1,122 @@
+aws:
+  - id: AWS-S3-001
+    resource_type: s3_bucket
+    description: "Public access block not fully enabled"
+    severity: HIGH
+    conditions:
+      - public_access_block: false
+    remediation: "Enable all S3 public access block settings to prevent public exposure."
+
+  - id: AWS-S3-002
+    resource_type: s3_bucket
+    description: "Bucket ACL allows public access"
+    severity: CRITICAL
+    conditions:
+      - acl_public: true
+    remediation: "Remove any ACL granting access to AllUsers or AuthenticatedUsers."
+
+  - id: AWS-S3-003
+    resource_type: s3_bucket
+    description: "Bucket encryption disabled"
+    severity: MEDIUM
+    conditions:
+      - encryption_enabled: false
+    remediation: "Enable server-side encryption using AWS KMS or AES-256."
+
+  - id: AWS-IAM-001
+    resource_type: iam_user
+    description: "MFA not enabled for IAM user"
+    severity: HIGH
+    conditions:
+      - mfa_enabled: false
+    remediation: "Enforce MFA for all IAM users."
+
+  - id: AWS-EC2-001
+    resource_type: ec2_sg
+    description: "Security group allows 0.0.0.0/0 on critical ports"
+    severity: HIGH
+    conditions:
+      - open_to_world: true
+    remediation: "Restrict inbound rules to specific trusted IP ranges."
+
+azure:
+  - id: AZ-STG-001
+    resource_type: azure_storage
+    description: "Storage account allows public access"
+    severity: HIGH
+    conditions:
+      - public_access: true
+    remediation: "Disable public access unless explicitly required."
+
+  - id: AZ-STG-002
+    resource_type: azure_storage
+    description: "HTTPS not enforced on storage account"
+    severity: MEDIUM
+    conditions:
+      - https_enforced: false
+    remediation: "Require secure transfer over HTTPS."
+
+  - id: AZ-NSG-001
+    resource_type: azure_nsg
+    description: "NSG rule allows 0.0.0.0/0 on inbound traffic"
+    severity: HIGH
+    conditions:
+      - inbound_open: true
+    remediation: "Restrict NSG inbound traffic to trusted networks."
+
+  - id: AZ-VM-001
+    resource_type: azure_vm
+    description: "VM has no endpoint protection enabled"
+    severity: MEDIUM
+    conditions:
+      - endpoint_protection: false
+    remediation: "Enable Microsoft Defender for Cloud on VM instances."
+
+  - id: AZ-ID-001
+    resource_type: azure_identity
+    description: "Managed identity has excessive privileges"
+    severity: HIGH
+    conditions:
+      - excessive_permissions: true
+    remediation: "Apply least privilege on managed identities."
+
+gcp:
+  - id: GCP-SB-001
+    resource_type: gcp_bucket
+    description: "Bucket is publicly accessible"
+    severity: HIGH
+    conditions:
+      - public: true
+    remediation: "Remove allUsers and allAuthenticatedUsers bindings."
+
+  - id: GCP-SB-002
+    resource_type: gcp_bucket
+    description: "Bucket encryption is not using CMEK"
+    severity: MEDIUM
+    conditions:
+      - cmek_enabled: false
+    remediation: "Configure Customer-Managed Encryption Keys for storage."
+
+  - id: GCP-FW-001
+    resource_type: gcp_firewall
+    description: "Firewall rule allows 0.0.0.0/0 on critical ports"
+    severity: HIGH
+    conditions:
+      - open_to_world: true
+    remediation: "Restrict source ranges in firewall rules."
+
+  - id: GCP-VM-001
+    resource_type: gcp_vm
+    description: "VM has public IP attached"
+    severity: MEDIUM
+    conditions:
+      - public_ip: true
+    remediation: "Use private VPC networks unless a public IP is necessary."
+
+  - id: GCP-IAM-001
+    resource_type: gcp_iam_member
+    description: "Member has primitive Owner role"
+    severity: HIGH
+    conditions:
+      - owner_role: true
+    remediation: "Replace primitive roles with granular IAM permissions."
