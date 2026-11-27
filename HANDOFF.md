@@ -75,7 +75,20 @@ Phase 7: Unified CLI + deploy/oci/ ARM64 demo bundle
 
 ---
 
-## 5. Standard Verification Commands (Windows)
+## 5. Progress Checklist
+
+- [x] **Phase 0**: Baseline verification + `.github/workflows/ci.yml`
+- [ ] **Phase 1**: OCSF & Native Ingestor (`src/ingestors/prowler_ocsf.py`)
+- [ ] **Phase 2**: Root-Cause Deduplicator (`src/engine/deduplicator.py`)
+- [ ] **Phase 3**: Remediation Patch Builder (`src/remediation/patch_builder.py`)
+- [ ] **Phase 4**: Baseline vs. Retest Differ (`src/engine/differ.py`)
+- [ ] **Phase 5**: White-Label Report Compiler (`src/reporting/pdf_generator.py`)
+- [ ] **Phase 6**: Hybrid VPS / Linux Host Auditor (`src/scanners/vps_host_auditor.py`)
+- [ ] **Phase 7**: Unified CLI & Isolated OCI ARM64 Demo Bundle (`deploy/oci/`)
+
+---
+
+## 6. Standard Verification Commands (Windows)
 
 Compile check across v1.1.0 modules:
 ```powershell
