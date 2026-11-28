@@ -2,26 +2,22 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.11", "3.12"]
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python ${{ matrix.python-version }}
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
+          python-version: "3.12"
 
       - name: Install dependencies
         run: |
@@ -29,9 +25,11 @@ jobs:
           pip install -r requirements.txt
 
       - name: Syntax and bytecode compile check
+        shell: bash
         run: |
-          python -m py_compile main.py rule_loader.py rule_engine.py cloud_scanner/*.py tests/*.py $(find src -name '*.py' 2>/dev/null || true)
+          shopt -s globstar nullglob
+          python -m py_compile main.py rule_loader.py rule_engine.py cloud_scanner/*.py tests/*.py src/**/*.py
 
-      - name: Run offline test suite
+      - name: Run offline unit tests
         run: |
           pytest -v

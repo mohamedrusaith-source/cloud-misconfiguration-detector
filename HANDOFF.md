@@ -75,16 +75,16 @@ Phase 7: Unified CLI + deploy/oci/ ARM64 demo bundle
 
 ---
 
-## 5. Progress Checklist
+## 5. Phase Progress Checklist
 
-- [x] **Phase 0**: Baseline verification + `.github/workflows/ci.yml`
+- [x] **Phase 0**: Baseline verification + `.github/workflows/ci.yml` (45/45 baseline tests)
 - [ ] **Phase 1**: OCSF & Native Ingestor (`src/ingestors/prowler_ocsf.py`)
 - [ ] **Phase 2**: Root-Cause Deduplicator (`src/engine/deduplicator.py`)
 - [ ] **Phase 3**: Remediation Patch Builder (`src/remediation/patch_builder.py`)
 - [ ] **Phase 4**: Baseline vs. Retest Differ (`src/engine/differ.py`)
 - [ ] **Phase 5**: White-Label Report Compiler (`src/reporting/pdf_generator.py`)
-- [ ] **Phase 6**: Hybrid VPS / Linux Host Auditor (`src/scanners/vps_host_auditor.py`)
-- [ ] **Phase 7**: Unified CLI & Isolated OCI ARM64 Demo Bundle (`deploy/oci/`)
+- [ ] **Phase 6**: Hybrid VPS / Linux Host Gap Auditor (`src/scanners/vps_host_auditor.py`)
+- [ ] **Phase 7**: Unified CLI (`main.py`) + Isolated OCI ARM64 Demo Bundle (`deploy/oci/`)
 
 ---
 
