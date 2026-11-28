@@ -81,7 +81,7 @@ Phase 7: Unified CLI + deploy/oci/ ARM64 demo bundle
 - [x] **Phase 1**: OCSF & Native Ingestor (`src/ingestors/prowler_ocsf.py`) (50/50 tests)
 - [x] **Phase 2**: Root-Cause Deduplicator (`src/engine/deduplicator.py`) (53/53 tests)
 - [x] **Phase 3**: Remediation Patch Builder (`src/remediation/patch_builder.py`) (56/56 tests)
-- [ ] **Phase 4**: Baseline vs. Retest Differ (`src/engine/differ.py`)
+- [x] **Phase 4**: Baseline vs. Retest Differ (`src/engine/differ.py`) (59/59 tests)
 - [ ] **Phase 5**: White-Label Report Compiler (`src/reporting/pdf_generator.py`)
 - [ ] **Phase 6**: Hybrid VPS / Linux Host Gap Auditor (`src/scanners/vps_host_auditor.py`)
 - [ ] **Phase 7**: Unified CLI (`main.py`) + Isolated OCI ARM64 Demo Bundle (`deploy/oci/`)
