@@ -20,6 +20,7 @@ venv/
 deploy/oci/static/
 sprint_output/
 remediation_out/
+out_demo/
 
 # AWS credentials
 credentials

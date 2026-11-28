@@ -17,8 +17,8 @@
       font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
       color: var(--ink);
       margin: 0;
-      padding: 28px 36px;
-      line-height: 1.5;
+      padding: 20px 28px;
+      line-height: 1.42;
       background: #ffffff;
     }
     .header {
@@ -26,68 +26,88 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 4px solid var(--brand);
-      padding-bottom: 16px;
-      margin-bottom: 24px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
     }
     .header-meta h1 {
-      margin: 0 0 6px 0;
-      font-size: 24px;
+      margin: 0 0 4px 0;
+      font-size: 22px;
       color: var(--brand);
     }
     .header-meta p {
       margin: 2px 0;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
     }
     .logo-box img {
-      max-height: 56px;
-      max-width: 180px;
+      max-height: 52px;
+      max-width: 170px;
       object-fit: contain;
     }
     h2 {
-      font-size: 17px;
-      margin: 24px 0 12px 0;
+      font-size: 15.5px;
+      margin: 14px 0 8px 0;
       color: var(--brand);
       border-left: 4px solid var(--brand);
       padding-left: 10px;
+      break-after: avoid;
+      page-break-after: avoid;
     }
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 10px;
+      margin-bottom: 16px;
     }
     .kpi-card {
       background: var(--bg-soft);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 12px;
+      padding: 10px 8px;
       text-align: center;
     }
     .kpi-value {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 700;
       color: var(--ink);
     }
     .kpi-label {
-      font-size: 11px;
+      font-size: 10px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 3px;
     }
     table {
       width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
-      margin-bottom: 18px;
-      font-size: 12px;
+      margin-bottom: 16px;
+      font-size: 11px;
     }
     th, td {
       border: 1px solid var(--border);
-      padding: 8px 10px;
+      padding: 6px 8px;
       text-align: left;
       vertical-align: top;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 10.5px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .col-prio { width: 7%; }
+    .col-prov { width: 8%; }
+    .col-check { width: 27%; }
+    .col-sev { width: 11%; }
+    .col-title { width: 29%; }
+    .col-aff { width: 9%; text-align: center; }
+    .col-risk { width: 9%; text-align: right; }
+    .col-cluster { width: 28%; }
+    .col-fw { width: 18%; }
     th {
       background: var(--brand);
       color: #ffffff;
@@ -98,11 +118,12 @@
     }
     .badge {
       display: inline-block;
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 4px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       color: #ffffff;
+      white-space: nowrap;
     }
     .sev-CRITICAL { background: #b91c1c; }
     .sev-HIGH { background: #ea580c; }
@@ -117,17 +138,17 @@
       margin-bottom: 16px;
     }
     .footer {
-      margin-top: 28px;
-      padding-top: 12px;
+      margin-top: 14px;
+      padding-top: 8px;
       border-top: 1px solid var(--border);
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
     }
     @media print {
-      body { padding: 14px; }
-      tr, .kpi-card, .diff-box { break-inside: avoid; }
+      body { padding: 6px 10px; }
+      tr, .kpi-card, .diff-box, .footer { break-inside: avoid; }
     }
   </style>
 </head>
@@ -174,25 +195,25 @@
   <table>
     <thead>
       <tr>
-        <th>Priority</th>
-        <th>Provider</th>
-        <th>Check ID</th>
-        <th>Severity</th>
-        <th>Title</th>
-        <th>Affected</th>
-        <th>Risk Score</th>
+        <th class="col-prio">Prio</th>
+        <th class="col-prov">Cloud</th>
+        <th class="col-check">Check ID</th>
+        <th class="col-sev">Severity</th>
+        <th class="col-title">Title</th>
+        <th class="col-aff">Res.</th>
+        <th class="col-risk">Risk</th>
       </tr>
     </thead>
     <tbody>
       {% for cluster in top_fixes %}
       <tr>
-        <td>#{{ loop.index }}</td>
-        <td>{{ cluster.provider|upper }}</td>
-        <td><code>{{ cluster.check_id }}</code></td>
-        <td><span class="badge sev-{{ cluster.severity }}">{{ cluster.severity }}</span></td>
-        <td>{{ cluster.title }}</td>
-        <td>{{ cluster.affected_count }}</td>
-        <td>{{ "%.2f"|format(cluster.risk_score) }}</td>
+        <td class="col-prio">#{{ loop.index }}</td>
+        <td class="col-prov">{{ cluster.provider|upper }}</td>
+        <td class="col-check"><code>{{ cluster.check_id }}</code></td>
+        <td class="col-sev"><span class="badge sev-{{ cluster.severity }}">{{ cluster.severity }}</span></td>
+        <td class="col-title">{{ cluster.title }}</td>
+        <td class="col-aff">{{ cluster.affected_count }}</td>
+        <td class="col-risk">{{ "%.2f"|format(cluster.risk_score) }}</td>
       </tr>
       {% endfor %}
     </tbody>
@@ -206,21 +227,21 @@
   <table>
     <thead>
       <tr>
-        <th>Cluster</th>
-        <th>CIS Benchmarks</th>
-        <th>ISO 27001</th>
-        <th>SOC 2</th>
-        <th>Sri Lanka PDPA (Act No. 9 of 2022)</th>
+        <th class="col-cluster">Cluster</th>
+        <th class="col-fw">CIS Benchmarks</th>
+        <th class="col-fw">ISO 27001</th>
+        <th class="col-fw">SOC 2</th>
+        <th class="col-fw">Sri Lanka PDPA (Act No. 9 of 2022)</th>
       </tr>
     </thead>
     <tbody>
       {% for row in crosswalk %}
       <tr>
-        <td><code>{{ row.cluster_id }}</code> ({{ row.severity }})</td>
-        <td>{{ row.cis }}</td>
-        <td>{{ row.iso27001 }}</td>
-        <td>{{ row.soc2 }}</td>
-        <td>{{ row.sri_lanka_pdpa }}</td>
+        <td class="col-cluster"><code>{{ row.cluster_id }}</code> ({{ row.severity }})</td>
+        <td class="col-fw">{{ row.cis }}</td>
+        <td class="col-fw">{{ row.iso27001 }}</td>
+        <td class="col-fw">{{ row.soc2 }}</td>
+        <td class="col-fw">{{ row.sri_lanka_pdpa }}</td>
       </tr>
       {% endfor %}
     </tbody>

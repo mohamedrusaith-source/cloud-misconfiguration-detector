@@ -407,12 +407,12 @@ def _build_v2_parser() -> argparse.ArgumentParser:
 
     p_ingest = sub.add_parser("ingest", help="Normalize Prowler OCSF or native JSON findings")
     p_ingest.add_argument("--input", nargs="+", required=True, help="Input JSON/JSONL file(s)")
-    p_ingest.add_argument("--output", "-o", help="Output normalized JSON path")
+    p_ingest.add_argument("--output", "--out", "-o", help="Output normalized JSON path")
     p_ingest.set_defaults(func=_cmd_ingest)
 
     p_dedup = sub.add_parser("dedup", help="Collapse FAIL findings into root-cause clusters")
     p_dedup.add_argument("--input", nargs="+", required=True, help="Input finding JSON/JSONL file(s)")
-    p_dedup.add_argument("--output", "-o", help="Output clusters JSON path")
+    p_dedup.add_argument("--output", "--out", "-o", help="Output clusters JSON path")
     p_dedup.add_argument("--limit", type=int, default=10, help="Top critical fixes to display")
     p_dedup.set_defaults(func=_cmd_dedup)
 
@@ -426,12 +426,12 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_diff.add_argument("--retest", required=True, help="Retest JSON/JSONL file")
     p_diff.add_argument("--mutelist", help="Optional mutelist.yaml file")
     p_diff.add_argument("--as-of", help="Reference ISO date YYYY-MM-DD for mute expiry checks")
-    p_diff.add_argument("--output", "-o", help="Optional output diff JSON path")
+    p_diff.add_argument("--output", "--out", "-o", help="Optional output diff JSON path")
     p_diff.set_defaults(func=_cmd_diff)
 
     p_rep = sub.add_parser("report", help="Compile white-label executive HTML/PDF report")
     p_rep.add_argument("--input", nargs="+", required=True, help="Input findings JSON/JSONL file(s)")
-    p_rep.add_argument("--output", "-o", default="security_readiness_report.pdf", help="Output .pdf or .html path")
+    p_rep.add_argument("--output", "--out", "-o", default="security_readiness_report.pdf", help="Output .pdf or .html path")
     p_rep.add_argument("--client-name", default="Confidential Client", help="Client organization name")
     p_rep.add_argument("--prepared-by", default="Security Readiness Team", help="Advisory team name")
     p_rep.add_argument("--logo", help="Optional logo image path or data URI")
@@ -444,7 +444,7 @@ def _build_v2_parser() -> argparse.ArgumentParser:
     p_vps = sub.add_parser("audit-vps", help="Run read-only hybrid Linux/VPS host security audit")
     p_vps.add_argument("--hostname", help="Override detected hostname")
     p_vps.add_argument("--root-path", default="/", help="Host root filesystem path (default /)")
-    p_vps.add_argument("--output", "-o", help="Output UnifiedFinding JSON path")
+    p_vps.add_argument("--output", "--out", "-o", help="Output UnifiedFinding JSON path")
     p_vps.set_defaults(func=_cmd_audit_vps)
 
     p_sprint = sub.add_parser("sprint-run", help="Run full ingest -> dedup -> remediate -> diff -> report pipeline")

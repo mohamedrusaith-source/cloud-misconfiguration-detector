@@ -181,15 +181,15 @@ def create_app(static_dir: Path = STATIC_DIR):
 
     app = FastAPI(title="Cloud & VPS Readiness Demo Portal", docs_url=None, redoc_url=None)
 
-    @app.get("/healthz")
+    @app.api_route("/healthz", methods=["GET", "HEAD"])
     def healthz() -> Dict[str, Any]:
         return {"status": "ok", "demo_only": True, "zero_persistence": True}
 
-    @app.get("/", response_class=HTMLResponse)
+    @app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
     def index() -> HTMLResponse:
         return HTMLResponse(content=_PORTAL_HTML)
 
-    @app.get("/demo-report", response_class=HTMLResponse)
+    @app.api_route("/demo-report", methods=["GET", "HEAD"], response_class=HTMLResponse)
     def demo_report() -> HTMLResponse:
         report_file = Path(static_dir) / "demo_report.html"
         if not report_file.is_file():

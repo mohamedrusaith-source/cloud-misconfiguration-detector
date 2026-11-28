@@ -103,7 +103,8 @@ def _extract_target_context(
     raw_arn = entry.get("resource_arn") or ""
     raw_id = entry.get("resource_id") or ""
     raw_resource = raw_arn or raw_id or "unknown-resource"
-    region = entry.get("region") or (cluster.regions[0] if cluster.regions else "us-east-1")
+    default_region = "us-east-1" if cluster.provider.lower() == "aws" else "global"
+    region = entry.get("region") or (cluster.regions[0] if cluster.regions else default_region)
     account_id = entry.get("account_id") or (cluster.account_ids[0] if cluster.account_ids else "")
 
     display_name = raw_id or raw_arn or "unknown-resource"
