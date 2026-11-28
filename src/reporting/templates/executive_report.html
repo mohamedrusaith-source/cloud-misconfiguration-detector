@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security Readiness Executive Report - {{ branding.client_name }}</title>
+  <style>
+    :root {
+      --brand: {{ branding.brand_color }};
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --bg-soft: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      color: var(--ink);
+      margin: 0;
+      padding: 28px 36px;
+      line-height: 1.5;
+      background: #ffffff;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 4px solid var(--brand);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .header-meta h1 {
+      margin: 0 0 6px 0;
+      font-size: 24px;
+      color: var(--brand);
+    }
+    .header-meta p {
+      margin: 2px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .logo-box img {
+      max-height: 56px;
+      max-width: 180px;
+      object-fit: contain;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 24px 0 12px 0;
+      color: var(--brand);
+      border-left: 4px solid var(--brand);
+      padding-left: 10px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      text-align: center;
+    }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 18px;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--brand);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .sev-CRITICAL { background: #b91c1c; }
+    .sev-HIGH { background: #ea580c; }
+    .sev-MEDIUM { background: #d97706; }
+    .sev-LOW { background: #2563eb; }
+    .sev-INFO { background: #64748b; }
+    .diff-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .footer {
+      margin-top: 28px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    @media print {
+      body { padding: 14px; }
+      tr, .kpi-card, .diff-box { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-meta">
+      <h1>7-Day Cloud &amp; VPS Security Readiness Report</h1>
+      <p><strong>Client:</strong> {{ branding.client_name }} &nbsp;|&nbsp; <strong>Prepared By:</strong> {{ branding.prepared_by }}</p>
+      <p><strong>Generated (UTC):</strong> {{ generated_at }}</p>
+    </div>
+    {% if branding.logo_data_uri %}
+    <div class="logo-box">
+      <img src="{{ branding.logo_data_uri }}" alt="{{ branding.client_name }} Logo" />
+    </div>
+    {% endif %}
+  </div>
+
+  <h2>Executive Risk Scorecard</h2>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-value">{{ scorecard.total_fail }}</div>
+      <div class="kpi-label">Total FAIL</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">{{ scorecard.total_pass }}</div>
+      <div class="kpi-label">Total PASS</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">{{ scorecard.critical_count }}</div>
+      <div class="kpi-label">Critical</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">{{ scorecard.high_count }}</div>
+      <div class="kpi-label">High</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">{{ "%.1f"|format(scorecard.aggregate_risk_score) }}</div>
+      <div class="kpi-label">Aggregate Risk</div>
+    </div>
+  </div>
+
+  <h2>Top {{ top_fixes|length }} Critical Fixes</h2>
+  {% if top_fixes %}
+  <table>
+    <thead>
+      <tr>
+        <th>Priority</th>
+        <th>Provider</th>
+        <th>Check ID</th>
+        <th>Severity</th>
+        <th>Title</th>
+        <th>Affected</th>
+        <th>Risk Score</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cluster in top_fixes %}
+      <tr>
+        <td>#{{ loop.index }}</td>
+        <td>{{ cluster.provider|upper }}</td>
+        <td><code>{{ cluster.check_id }}</code></td>
+        <td><span class="badge sev-{{ cluster.severity }}">{{ cluster.severity }}</span></td>
+        <td>{{ cluster.title }}</td>
+        <td>{{ cluster.affected_count }}</td>
+        <td>{{ "%.2f"|format(cluster.risk_score) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No failing findings detected.</p>
+  {% endif %}
+
+  <h2>Compliance Crosswalk (CIS, ISO 27001, SOC 2, Sri Lanka PDPA)</h2>
+  {% if crosswalk %}
+  <table>
+    <thead>
+      <tr>
+        <th>Cluster</th>
+        <th>CIS Benchmarks</th>
+        <th>ISO 27001</th>
+        <th>SOC 2</th>
+        <th>Sri Lanka PDPA (Act No. 9 of 2022)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in crosswalk %}
+      <tr>
+        <td><code>{{ row.cluster_id }}</code> ({{ row.severity }})</td>
+        <td>{{ row.cis }}</td>
+        <td>{{ row.iso27001 }}</td>
+        <td>{{ row.soc2 }}</td>
+        <td>{{ row.sri_lanka_pdpa }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No failing clusters to map to compliance controls.</p>
+  {% endif %}
+
+  {% if diff_result %}
+  <h2>Baseline vs. Retest Comparison (Day-30 Verification)</h2>
+  <div class="diff-box">
+    <p>
+      <strong>As-of Date:</strong> {{ diff_result.summary.as_of_date.isoformat() }} &nbsp;|&nbsp;
+      <strong>Fix Rate:</strong> {{ "%.2f"|format(diff_result.summary.fix_rate_pct) }}% &nbsp;|&nbsp;
+      <strong>Risk Score Delta:</strong> {{ "%+.2f"|format(diff_result.summary.risk_score_delta) }}
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Fixed</th>
+          <th>Still Open</th>
+          <th>Regressed</th>
+          <th>Muted (Active)</th>
+          <th>Expired Mutes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{{ diff_result.summary.fixed_count }}</td>
+          <td>{{ diff_result.summary.still_open_count }}</td>
+          <td>{{ diff_result.summary.regressed_count }}</td>
+          <td>{{ diff_result.summary.muted_count }}</td>
+          <td>{{ diff_result.summary.expired_mute_count }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <div class="footer">
+    <span>Zero-Persistence Assessment Deliverable</span>
+    <span>{{ branding.prepared_by }} — Confidential for {{ branding.client_name }}</span>
+  </div>
+</body>
+</html>

@@ -1,0 +1,115 @@
+# Configurable compliance crosswalk for executive reports.
+# Frameworks: CIS Benchmarks, ISO 27001, SOC 2, Sri Lanka PDPA (Act No. 9 of 2022)
+
+checks:
+  s3_bucket_public_access:
+    cis: "CIS AWS 1.5 §2.1.5 (S3 Block Public Access)"
+    iso27001: "ISO/IEC 27001:2022 A.5.15 / A.8.20"
+    soc2: "SOC 2 CC6.1 (Logical Access Controls)"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §10 & §12 (Integrity, Confidentiality & Security Safeguards)"
+
+  AWS-S3-001:
+    cis: "CIS AWS 1.5 §2.1.5 (S3 Block Public Access)"
+    iso27001: "ISO/IEC 27001:2022 A.5.15"
+    soc2: "SOC 2 CC6.1"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §12 (Unauthorized Access Prevention)"
+
+  AWS-S3-002:
+    cis: "CIS AWS 1.5 §2.1.5 (S3 Public ACLs)"
+    iso27001: "ISO/IEC 27001:2022 A.5.15"
+    soc2: "SOC 2 CC6.1"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §10 & §12"
+
+  ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_22:
+    cis: "CIS AWS 1.5 §5.2 (Restrict SSH 0.0.0.0/0)"
+    iso27001: "ISO/IEC 27001:2022 A.8.20 (Network Security)"
+    soc2: "SOC 2 CC6.6 (Boundary Protection)"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §12 (Technical Safeguards)"
+
+  AWS-EC2-001:
+    cis: "CIS AWS 1.5 §5.2 / §5.3 (Restrict Ingress 0.0.0.0/0)"
+    iso27001: "ISO/IEC 27001:2022 A.8.20"
+    soc2: "SOC 2 CC6.6"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §12"
+
+  ec2_instance_imdsv2_enabled:
+    cis: "CIS AWS 1.5 §5.6 (IMDSv2 Enforcement)"
+    iso27001: "ISO/IEC 27001:2022 A.8.9 (Configuration Management)"
+    soc2: "SOC 2 CC6.1 / CC7.1"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §12"
+
+  ec2_ebs_default_encryption:
+    cis: "CIS AWS 1.5 §2.2.1 (EBS Encryption)"
+    iso27001: "ISO/IEC 27001:2022 A.8.24 (Use of Cryptography)"
+    soc2: "SOC 2 CC6.7 (Encryption at Rest)"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §10 & §12 (Cryptographic Protection)"
+
+  storage_ensure_https_encryption_enabled:
+    cis: "CIS Azure 2.0 §3.1 (Secure Transfer Required)"
+    iso27001: "ISO/IEC 27001:2022 A.8.24 (Cryptographic Controls)"
+    soc2: "SOC 2 CC6.7 (Encryption in Transit)"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §10 & §12 (Data in Transit Protection)"
+
+  AZ-STG-002:
+    cis: "CIS Azure 2.0 §3.1 (HTTPS Storage Transfer)"
+    iso27001: "ISO/IEC 27001:2022 A.8.24"
+    soc2: "SOC 2 CC6.7"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §10 & §12"
+
+  iam_cloud_role_owner:
+    cis: "CIS GCP 2.0 §1.5 (Least Privilege IAM)"
+    iso27001: "ISO/IEC 27001:2022 A.5.15 / A.8.2 (Privileged Access Rights)"
+    soc2: "SOC 2 CC6.2 / CC6.3 (Least Privilege)"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §11 & §12 (Accountability & Access Governance)"
+
+  GCP-FW-001:
+    cis: "CIS GCP 2.0 §3.6 / §3.7 (Restrict Ingress Firewall)"
+    iso27001: "ISO/IEC 27001:2022 A.8.20"
+    soc2: "SOC 2 CC6.6"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §12"
+
+  vps_docker_ufw_bypass:
+    cis: "CIS Docker / Ubuntu Linux Benchmark §2.1 & §3.5 (Host Firewall Integrity)"
+    iso27001: "ISO/IEC 27001:2022 A.8.20 (Network Segregation)"
+    soc2: "SOC 2 CC6.6 (Boundary Protection)"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §12 (Technical Safeguards)"
+
+  vps_ssh_hardening_drift:
+    cis: "CIS Ubuntu Linux Benchmark §5.2 (SSH Server Configuration)"
+    iso27001: "ISO/IEC 27001:2022 A.8.9 / A.8.5 (Secure Authentication)"
+    soc2: "SOC 2 CC6.1 / CC6.6"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §12"
+
+  vps_exposed_local_database:
+    cis: "CIS Ubuntu Linux Benchmark §2.2 / §3.5 (Minimize Network Listening Services)"
+    iso27001: "ISO/IEC 27001:2022 A.8.20 / A.5.15"
+    soc2: "SOC 2 CC6.1 / CC6.6"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §10 & §12 (Prevent Unauthorized Data Exposure)"
+
+keyword_defaults:
+  - keywords: ["public", "s3", "bucket", "blob"]
+    cis: "CIS Cloud Storage Baseline (Block Public Access)"
+    iso27001: "ISO/IEC 27001:2022 A.5.15"
+    soc2: "SOC 2 CC6.1"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §10 & §12"
+  - keywords: ["ssh", "rdp", "firewall", "nsg", "securitygroup", "ingress", "ufw", "docker", "0.0.0.0"]
+    cis: "CIS Network & Host Firewall Baseline"
+    iso27001: "ISO/IEC 27001:2022 A.8.20"
+    soc2: "SOC 2 CC6.6"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §12"
+  - keywords: ["encrypt", "https", "tls", "cmek", "kms", "key", "ebs"]
+    cis: "CIS Cryptography & Storage Encryption Baseline"
+    iso27001: "ISO/IEC 27001:2022 A.8.24"
+    soc2: "SOC 2 CC6.7"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §10 & §12"
+  - keywords: ["iam", "mfa", "owner", "role", "identity", "root"]
+    cis: "CIS Identity & Access Management Baseline"
+    iso27001: "ISO/IEC 27001:2022 A.5.15 / A.8.2"
+    soc2: "SOC 2 CC6.2 / CC6.3"
+    sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §11 & §12"
+
+fallback:
+  cis: "CIS General Hardening Baseline"
+  iso27001: "ISO/IEC 27001:2022 A.8.9 (Configuration Management)"
+  soc2: "SOC 2 CC7.1 (System Monitoring & Configuration)"
+  sri_lanka_pdpa: "SL PDPA No. 9 of 2022 §12 (Appropriate Technical & Organizational Measures)"
