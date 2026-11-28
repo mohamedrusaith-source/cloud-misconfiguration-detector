@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           shopt -s globstar nullglob
-          python -m py_compile main.py rule_loader.py rule_engine.py cloud_scanner/*.py tests/*.py src/**/*.py
+          python -m py_compile main.py rule_loader.py rule_engine.py cloud_scanner/*.py tests/*.py src/**/*.py deploy/**/*.py
 
       - name: Run offline unit tests
         run: |

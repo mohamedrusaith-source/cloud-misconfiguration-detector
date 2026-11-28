@@ -1,0 +1,21 @@
+services:
+  demo-portal:
+    build:
+      context: ../..
+      dockerfile: deploy/oci/Dockerfile
+    image: cloud-readiness-demo:2.0.0
+    container_name: cloud-readiness-demo
+    restart: unless-stopped
+    # Strictly bind to loopback so Docker iptables cannot bypass UFW
+    ports:
+      - "127.0.0.1:8088:8088"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}

@@ -84,7 +84,7 @@ Phase 7: Unified CLI + deploy/oci/ ARM64 demo bundle
 - [x] **Phase 4**: Baseline vs. Retest Differ (`src/engine/differ.py`) (59/59 tests)
 - [x] **Phase 5**: White-Label Report Compiler (`src/reporting/pdf_generator.py`) (62/62 tests)
 - [x] **Phase 6**: Hybrid VPS / Linux Host Gap Auditor (`src/scanners/vps_host_auditor.py`) (65/65 tests)
-- [ ] **Phase 7**: Unified CLI (`main.py`) + Isolated OCI ARM64 Demo Bundle (`deploy/oci/`)
+- [x] **Phase 7**: Unified CLI (`main.py`) + Isolated OCI ARM64 Demo Bundle (`deploy/oci/`) (69/69 tests)
 
 ---
 

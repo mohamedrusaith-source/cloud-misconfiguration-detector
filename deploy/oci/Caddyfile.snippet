@@ -1,0 +1,15 @@
+# Append this site block to /etc/caddy/Caddyfile on your OCI Ubuntu host
+# Replace demo.security-sprint.example.com with your dedicated subdomain.
+
+demo.security-sprint.example.com {
+    encode gzip zstd
+
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    reverse_proxy 127.0.0.1:8088
+}

@@ -1,121 +1,124 @@
-# Cloud Misconfiguration Detector
+# Cloud Misconfiguration Detector (`v2.0.0`)
 
-A CLI tool to detect security misconfigurations across AWS, Azure, and GCP using a unified, declarative YAML rule engine.
+A zero-persistence security orchestration, OCSF ingestion, root-cause deduplication, remediation patch building, baseline-vs-retest diffing, white-label reporting, and read-only hybrid VPS auditing CLI ("7-Day Cloud & VPS Security Readiness Sprint"), paired with an isolated ARM64 Docker demo portal.
 
-## Features
+## Core Capabilities
 
-- **Multi-Cloud Security Scanning**: Scans AWS, Azure, and GCP for high-impact infrastructure misconfigurations.
-- **Accurate, False-Positive-Resistant Checks**:
-  - Evaluates both AWS Account-Level and Bucket-Level S3 Block Public Access and effective ACL exposure.
-  - Evaluates inbound vs. outbound Security Group and Firewall rules separately on critical ports (`22`, `3389`, database ports, or all-traffic rules).
-  - Distinguishes console-enabled IAM users from programmatic-only service accounts when evaluating MFA.
-  - Treats API `AccessDenied` / `Forbidden` errors and unverified states as `None` (unknown) rather than reporting false-positive vulnerabilities.
-- **Flexible Reporting**: Generates per-provider and combined reports in `json`, `csv`, and `pretty` text formats without file collisions.
-- **Offline Automated Test Suite**: Ships with 45 unit and regression tests using mocked cloud SDK responses (`unittest` / `pytest` compatible).
+- **OCSF & Native Ingestion (`src/ingestors/prowler_ocsf.py`)**: Normalizes Prowler v5 `json-ocsf` (OCSF v1.3.0 JSON arrays or JSONL) and native `cloud_scanner` JSON findings into a strict Pydantic v2 `UnifiedFinding` schema.
+- **Root-Cause Deduplication (`src/engine/deduplicator.py`)**: Collapses multi-region/multi-resource `FAIL` findings by `(provider, check_id)` into prioritized `FindingCluster` objects with deterministic risk scoring.
+- **Remediation Patch Builder (`src/remediation/patch_builder.py`)**: Uses Jinja2 templates to render parameterized `remediate_cli.sh` (`DRY_RUN=true` default) and `terraform_patches.tf` with fallback comments for unmapped checks.
+- **Baseline vs. Retest Differ (`src/engine/differ.py`)**: Compares baseline and retest findings with optional expiring `mutelist.yaml` rules (`FIXED`, `STILL_OPEN`, `REGRESSED`, `MUTED`, `EXPIRED_MUTE`).
+- **White-Label Report Compiler (`src/reporting/pdf_generator.py`)**: Renders an executive HTML scorecard, CIS / ISO 27001 / SOC 2 / Sri Lanka PDPA (No. 9 of 2022) compliance crosswalk, and optional Day-30 diff via Jinja2 -> Playwright Chromium PDF (with automatic `.html` fallback if Chromium binaries are unavailable).
+- **Read-Only Hybrid VPS Host Auditor (`src/scanners/vps_host_auditor.py`)**: Audits Ubuntu/Debian VPS hosts without mutations for Docker-UFW iptables bypasses, SSH hardening drift, exposed local databases (`5432`, `3306`, `27017`, `6379`), unattended upgrades, world-readable private keys, and kernel sysctl hygiene.
+- **Backward-Compatible Legacy Multi-Cloud Scanner (`v1.1.0`)**: Preserves `--provider aws|azure|gcp|all` and `rules.yaml` YAML checks untouched.
 
-## Installation
+---
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/mohamedrusaith-source/cloud-misconfiguration-detector.git
-   cd cloud-misconfiguration-detector
-   ```
+## Setup
 
-2. Create and activate a virtual environment:
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate  # Linux/macOS
-   venv\Scripts\activate     # Windows
-   ```
-
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-## Cloud Credential Setup
-
-### AWS Setup
-Attach the AWS-managed `SecurityAudit` (or `ViewOnlyAccess`) policy to an IAM role or user and configure credentials:
-```bash
-export AWS_ACCESS_KEY_ID=<KEY>
-export AWS_SECRET_ACCESS_KEY=<SECRET>
-export AWS_DEFAULT_REGION=us-east-1
+### Windows (PowerShell)
+```powershell
+python -m venv venv
+venv\Scripts\python.exe -m pip install -r requirements.txt
+# Optional for PDF output (otherwise HTML fallback is used automatically):
+venv\Scripts\python.exe -m playwright install chromium
 ```
 
-### Azure Setup
-Authenticate using the Azure CLI:
+### Linux / Oracle Cloud Ubuntu
 ```bash
-az login
+python3 -m venv venv
+./venv/bin/pip install -r requirements.txt
+# Optional for PDF output:
+./venv/bin/playwright install chromium
 ```
 
-### GCP Setup
-Provide a service account key via `--gcp-creds` or environment variable, or use Application Default Credentials (ADC):
+---
+
+## Prowler v5 Docker Integration + v2.0 Sprint Pipeline
+
+1. Run Prowler v5 in Docker to produce OCSF JSON (`prowler-output.ocsf.json`):
 ```bash
-export GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json
-# or
-gcloud auth application-default login
+docker run --rm --env-file aws.env \
+  -v "$(pwd)/prowler_out:/home/prowler/output" \
+  toniblyx/prowler:5.0.0 aws -M json-ocsf -o /home/prowler/output
 ```
 
-## Usage
+2. Run the full zero-persistence Readiness Sprint pipeline:
 
-Scan all cloud providers:
-```bash
-python3 main.py --provider all
+**Windows (PowerShell):**
+```powershell
+venv\Scripts\python.exe main.py sprint-run `
+  --inputs tests\fixtures\sample_prowler_ocsf.json tests\fixtures\sample_native.json `
+  --out-dir .\sprint_output `
+  --client-name "Acme Lanka (Pvt) Ltd" `
+  --prepared-by "Cloud Readiness Advisory" `
+  --brand-color "#0f4c81"
 ```
 
-Scan only AWS (or specific AWS services):
+**Linux / OCI Ubuntu (including read-only local VPS audit):**
 ```bash
-python3 main.py --provider aws --aws-services s3 ec2 iam
+./venv/bin/python main.py sprint-run \
+  --inputs ./prowler_out/*.ocsf.json \
+  --include-vps \
+  --out-dir ./sprint_output \
+  --client-name "Acme Lanka (Pvt) Ltd" \
+  --prepared-by "Cloud Readiness Advisory"
 ```
 
-Scan Azure with specific services and subscription:
-```bash
-python3 main.py --provider azure --azure-sub <SUBSCRIPTION_ID> --azure-services storage network compute identity
+---
+
+## Individual Subcommands
+
+```powershell
+# 1. Normalize OCSF or native JSON findings
+venv\Scripts\python.exe main.py ingest --input tests\fixtures\sample_prowler_ocsf.json -o normalized.json
+
+# 2. Collapse FAIL findings into prioritized clusters
+venv\Scripts\python.exe main.py dedup --input normalized.json -o clusters.json --limit 10
+
+# 3. Generate safe Bash (DRY_RUN=true) + Terraform patches
+venv\Scripts\python.exe main.py remediate --input clusters.json --out-dir .\remediation_out
+
+# 4. Compare baseline vs retest with optional mutelist.yaml
+venv\Scripts\python.exe main.py diff --baseline baseline.json --retest retest.json --mutelist mutelist.yaml -o diff.json
+
+# 5. Compile white-label PDF / HTML executive report
+venv\Scripts\python.exe main.py report --input normalized.json --client-name "Acme Corp" -o executive_report.pdf
+
+# 6. Run read-only VPS host audit (Linux/OCI host)
+./venv/bin/python main.py audit-vps -o vps_findings.json
 ```
 
-Scan GCP with specific project, credentials, and services:
-```bash
-python3 main.py --provider gcp --gcp-project my-project --gcp-creds /path/to/key.json --gcp-services compute storage iam network
+---
+
+## Legacy v1.1.0 Cloud Scanner Usage (Preserved)
+
+```powershell
+venv\Scripts\python.exe main.py --provider all --output csv --file report.csv
+venv\Scripts\python.exe main.py --provider aws --aws-services s3 ec2 iam --output json --file aws.json
 ```
 
-Generate reports (`json`, `csv`, or `pretty`):
+---
+
+## Isolated OCI ARM64 Demo Portal (`deploy/oci/`)
+
+Serves a sanitized, zero-client-data demo portal generated strictly from offline fixtures and a stateless `/api/sprint-intake` webhook. Binds exclusively to `127.0.0.1:8088` to prevent Docker from bypassing UFW.
+
 ```bash
-python3 main.py --provider all --output json --file findings.json
-python3 main.py --provider all --output csv --file report.csv
-python3 main.py --provider aws --output pretty --file aws_report.txt
+# On Oracle Cloud ARM64 Ubuntu server:
+export TELEGRAM_BOT_TOKEN="123456:your-bot-token"   # optional
+export TELEGRAM_CHAT_ID="987654321"               # optional
+
+docker compose -f deploy/oci/docker-compose.demo.yml up -d --build
+curl -fsS http://127.0.0.1:8088/healthz
 ```
 
-## Running Automated Tests
+Append `deploy/oci/Caddyfile.snippet` to `/etc/caddy/Caddyfile` and reload Caddy (`sudo systemctl reload caddy`).
 
-The test suite runs 100% offline using mocked cloud SDK stubs (no live cloud credentials required):
-```bash
-python3 -m unittest discover -s tests -p "test_*.py" -v
-# or if pytest is installed:
-pytest -v
+---
+
+## Automated Verification
+
+```powershell
+venv\Scripts\python.exe -m pytest -v
 ```
-
-## Implemented Security Checks (`rules.yaml`)
-
-| Cloud | Service | Rule ID | Description | Severity |
-| :--- | :--- | :--- | :--- | :--- |
-| **AWS** | S3 | `AWS-S3-001` | Public access block not fully enabled (checks bucket & account levels) | `HIGH` |
-| **AWS** | S3 | `AWS-S3-002` | Bucket ACL allows public access (when not blocked by `IgnorePublicAcls`) | `CRITICAL` |
-| **AWS** | S3 | `AWS-S3-003` | Bucket encryption disabled | `MEDIUM` |
-| **AWS** | IAM | `AWS-IAM-001` | MFA not enabled for IAM user (evaluates users with console login profiles) | `HIGH` |
-| **AWS** | EC2 | `AWS-EC2-001` | Security group allows `0.0.0.0/0` or `::/0` inbound on critical ports | `HIGH` |
-| **Azure** | Storage | `AZ-STG-001` | Storage account or blob container allows public access | `HIGH` |
-| **Azure** | Storage | `AZ-STG-002` | HTTPS not enforced on storage account | `MEDIUM` |
-| **Azure** | NSG | `AZ-NSG-001` | NSG inbound `Allow` rule open to internet (`*`, `0.0.0.0/0`, `Internet`) | `HIGH` |
-| **Azure** | VM | `AZ-VM-001` | VM has no endpoint protection enabled (when state is explicitly verified) | `MEDIUM` |
-| **Azure** | Identity | `AZ-ID-001` | Managed identity / principal has excessive `Owner` privileges | `HIGH` |
-| **GCP** | Storage | `GCP-SB-001` | Bucket is publicly accessible (`allUsers` / `allAuthenticatedUsers` IAM binding) | `HIGH` |
-| **GCP** | Storage | `GCP-SB-002` | Bucket encryption is not using Customer-Managed Encryption Keys (CMEK) | `MEDIUM` |
-| **GCP** | Firewall | `GCP-FW-001` | Enabled ingress firewall rule allows `0.0.0.0/0` or `::/0` on critical ports | `HIGH` |
-| **GCP** | Compute | `GCP-VM-001` | Compute Engine VM has external public IP (`natIP`) attached | `MEDIUM` |
-| **GCP** | IAM | `GCP-IAM-001` | IAM binding grants primitive `roles/owner` role | `HIGH` |
-
-## Known Limitations
-
-1. **Azure VM Endpoint Protection (`AZ-VM-001`)**: `ComputeManagementClient.virtual_machines.list_all()` does not return live Microsoft Defender for Cloud / MDE agent health unless the property is explicitly populated. Rather than hardcoding `False` (which caused a 100% false-positive rate), unverified VMs set `endpoint_protection = None` (`unknown`) until a Microsoft Defender for Cloud (`azure-mgmt-security`) assessment check is integrated.
-2. **S3 Bucket Policies**: `AWS-S3-002` inspects S3 Bucket ACLs and Public Access Block settings; inspecting custom JSON Bucket Policies via `get_bucket_policy_status` is planned for a future rule (`AWS-S3-004`).

@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.0.0] - 2026-11-28 (Cloud & VPS Security Readiness Sprint Release)
+
+### Added — OCSF Orchestration, Remediation, Diffing, Reporting & Hybrid VPS Audit
+- **Phase 0 (CI & Baseline)**: Added `.github/workflows/ci.yml` running `py_compile` and `pytest -v` on push/PR alongside `HANDOFF.md` roadmap tracking.
+- **Phase 1 (`src/ingestors/prowler_ocsf.py`)**: Added Pydantic v2 `UnifiedFinding` model and parsers for Prowler v5 `json-ocsf` (OCSF v1.3.0 array/JSONL) and native `cloud_scanner` JSON outputs with offline fixtures under `tests/fixtures/`.
+- **Phase 2 (`src/engine/deduplicator.py`)**: Added `FindingCluster` root-cause deduplication by `(provider, check_id)`, deterministic blast-radius + internet-exposure risk scoring, and `top_critical_fixes()`.
+- **Phase 3 (`src/remediation/patch_builder.py`)**: Added Jinja2 template engine generating `remediate_cli.sh` (`DRY_RUN=true` default) and `terraform_patches.tf` with fallback comment blocks for unmapped checks.
+- **Phase 4 (`src/engine/differ.py`)**: Added baseline-vs-retest differ classifying `FIXED`, `STILL_OPEN`, `REGRESSED`, `MUTED`, and `EXPIRED_MUTE` with expiring `mutelist.yaml` support and fix-rate / risk-delta metrics.
+- **Phase 5 (`src/reporting/pdf_generator.py`)**: Added white-label Jinja2 executive HTML -> Playwright Chromium PDF compiler with automatic `.html` fallback and configurable CIS / ISO 27001 / SOC 2 / Sri Lanka PDPA (`compliance_map.yaml`) crosswalk.
+- **Phase 6 (`src/scanners/vps_host_auditor.py`)**: Added strictly read-only hybrid VPS/Linux host auditor detecting Docker-UFW iptables bypasses, SSH hardening drift, exposed local databases, unattended-upgrades status, world-readable private keys, and kernel sysctl drift.
+- **Phase 7 (`main.py` & `deploy/oci/`)**: Wired `ingest`, `dedup`, `remediate`, `diff`, `report`, `audit-vps`, and `sprint-run` subcommands into `main.py` (preserving legacy v1.1.0 flags) and added the isolated ARM64 Docker demo portal (`127.0.0.1:8088`) + Caddy snippet.
+
+---
+
 ## [1.1.0] - 2026-10-24 (Audit Remediation & Verification Release)
 
 ### Fixed — Critical Detection Bugs

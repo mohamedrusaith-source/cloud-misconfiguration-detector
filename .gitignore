@@ -17,6 +17,9 @@ venv/
 *.csv
 *.json
 !tests/fixtures/*.json
+deploy/oci/static/
+sprint_output/
+remediation_out/
 
 # AWS credentials
 credentials
