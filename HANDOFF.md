@@ -78,7 +78,7 @@ Phase 7: Unified CLI + deploy/oci/ ARM64 demo bundle
 ## 5. Phase Progress Checklist
 
 - [x] **Phase 0**: Baseline verification + `.github/workflows/ci.yml` (45/45 baseline tests)
-- [ ] **Phase 1**: OCSF & Native Ingestor (`src/ingestors/prowler_ocsf.py`)
+- [x] **Phase 1**: OCSF & Native Ingestor (`src/ingestors/prowler_ocsf.py`) (50/50 tests)
 - [ ] **Phase 2**: Root-Cause Deduplicator (`src/engine/deduplicator.py`)
 - [ ] **Phase 3**: Remediation Patch Builder (`src/remediation/patch_builder.py`)
 - [ ] **Phase 4**: Baseline vs. Retest Differ (`src/engine/differ.py`)

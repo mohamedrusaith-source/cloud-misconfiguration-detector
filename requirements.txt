@@ -9,6 +9,7 @@ azure-mgmt-compute>=30.5.0
 azure-storage-blob>=12.19.0
 PyYAML>=6.0
 colorama>=0.4.6
+pydantic>=2.7.0
 google-auth>=2.27.0
 google-api-python-client>=2.116.0
 google-cloud-storage>=2.14.0

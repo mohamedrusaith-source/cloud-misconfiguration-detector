@@ -16,6 +16,7 @@ venv/
 *.log
 *.csv
 *.json
+!tests/fixtures/*.json
 
 # AWS credentials
 credentials

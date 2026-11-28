@@ -1,0 +1,230 @@
+[
+  {
+    "class_uid": 2004,
+    "class_name": "Detection Finding",
+    "severity": "Critical",
+    "severity_id": 5,
+    "status": "New",
+    "status_code": "FAIL",
+    "status_detail": "Bucket acme-prod-data allows public read via bucket policy and disabled Block Public Access.",
+    "metadata": {
+      "version": "1.3.0",
+      "event_code": "s3_bucket_public_access",
+      "product": {
+        "name": "Prowler",
+        "vendor_name": "Prowler",
+        "uid": "prowler"
+      }
+    },
+    "finding_info": {
+      "uid": "prowler-aws-s3_bucket_public_access-111122223333-us-east-1-acme-prod-data",
+      "title": "Ensure S3 buckets do not allow public access",
+      "desc": "S3 bucket has public access enabled.",
+      "types": ["Software and Configuration Checks"]
+    },
+    "cloud": {
+      "provider": "AWS",
+      "region": "us-east-1",
+      "account": {
+        "uid": "111122223333",
+        "name": "acme-prod"
+      }
+    },
+    "resources": [
+      {
+        "uid": "arn:aws:s3:::acme-prod-data",
+        "name": "acme-prod-data",
+        "region": "us-east-1",
+        "type": "AwsS3Bucket"
+      }
+    ],
+    "remediation": {
+      "desc": "Enable S3 Block Public Access on acme-prod-data and remove public bucket policy statements.",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+      ]
+    },
+    "unmapped": {
+      "compliance": {
+        "CIS-1.5": ["2.1.5"],
+        "SOC2": ["CC6.1"]
+      }
+    }
+  },
+  {
+    "class_uid": 2004,
+    "class_name": "Detection Finding",
+    "severity": "Medium",
+    "severity_id": 3,
+    "status": "Resolved",
+    "status_code": "PASS",
+    "metadata": {
+      "version": "1.3.0",
+      "event_code": "s3_bucket_default_encryption",
+      "product": {
+        "name": "Prowler",
+        "uid": "prowler"
+      }
+    },
+    "finding_info": {
+      "uid": "prowler-aws-s3_bucket_default_encryption-111122223333-us-east-1-acme-prod-logs",
+      "title": "Ensure S3 bucket default encryption is enabled"
+    },
+    "cloud": {
+      "provider": "AWS",
+      "region": "us-east-1",
+      "account": {
+        "uid": "111122223333"
+      }
+    },
+    "resources": [
+      {
+        "uid": "arn:aws:s3:::acme-prod-logs",
+        "name": "acme-prod-logs",
+        "region": "us-east-1",
+        "type": "AwsS3Bucket"
+      }
+    ],
+    "remediation": {
+      "desc": "Default SSE-KMS encryption is configured."
+    }
+  },
+  {
+    "class_uid": 2004,
+    "severity": "High",
+    "severity_id": 4,
+    "status_code": "FAIL",
+    "metadata": {
+      "version": "1.3.0",
+      "event_code": "ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_22",
+      "product": {
+        "name": "Prowler",
+        "uid": "prowler"
+      }
+    },
+    "finding_info": {
+      "uid": "prowler-aws-ec2_sg_ssh-111122223333-us-west-2-sg-0abc1234",
+      "title": "Security group allows ingress from 0.0.0.0/0 to TCP port 22 (SSH)"
+    },
+    "cloud": {
+      "provider": "AWS",
+      "region": "us-west-2",
+      "account": {
+        "uid": "111122223333"
+      }
+    },
+    "resources": [
+      {
+        "uid": "arn:aws:ec2:us-west-2:111122223333:security-group/sg-0abc1234",
+        "name": "sg-0abc1234",
+        "region": "us-west-2",
+        "type": "AwsEc2SecurityGroup"
+      }
+    ],
+    "remediation": {
+      "desc": "Restrict TCP port 22 ingress to corporate VPN CIDR or remove rule in favor of SSM Session Manager."
+    },
+    "unmapped": {
+      "compliance": {
+        "CIS-1.5": ["5.2"],
+        "ISO27001": ["A.13.1.1"]
+      }
+    }
+  },
+  {
+    "class_uid": 2004,
+    "severity": "Medium",
+    "severity_id": 3,
+    "status_code": "FAIL",
+    "metadata": {
+      "version": "1.3.0",
+      "event_code": "storage_ensure_https_encryption_enabled",
+      "product": {
+        "name": "Prowler",
+        "uid": "prowler"
+      }
+    },
+    "finding_info": {
+      "uid": "prowler-azure-storage_https-sub-001-eastus-stacmeprod",
+      "title": "Ensure 'Secure transfer required' is enabled on storage account"
+    },
+    "cloud": {
+      "provider": "Azure",
+      "region": "eastus",
+      "account": {
+        "uid": "sub-001-acme-prod"
+      }
+    },
+    "resources": [
+      {
+        "uid": "/subscriptions/sub-001-acme-prod/resourceGroups/rg-prod/providers/Microsoft.Storage/storageAccounts/stacmeprod",
+        "name": "stacmeprod",
+        "region": "eastus",
+        "type": "AzureStorageAccount"
+      }
+    ],
+    "remediation": {
+      "desc": "Enable supportsHttpsTrafficOnly=true on Azure Storage Account stacmeprod."
+    },
+    "unmapped": {
+      "compliance": {
+        "CIS-Azure-2.0": ["3.1"]
+      }
+    }
+  },
+  {
+    "class_uid": 2004,
+    "severity": "High",
+    "severity_id": 4,
+    "status_code": "FAIL",
+    "metadata": {
+      "version": "1.3.0",
+      "event_code": "iam_cloud_role_owner",
+      "product": {
+        "name": "Prowler",
+        "uid": "prowler"
+      }
+    },
+    "finding_info": {
+      "uid": "prowler-gcp-iam_cloud_role_owner-acme-gcp-prod-global-owner",
+      "title": "Primitive roles/owner granted at project level"
+    },
+    "cloud": {
+      "provider": "GCP",
+      "account": {
+        "uid": "acme-gcp-prod"
+      }
+    },
+    "resources": [
+      {
+        "uid": "projects/acme-gcp-prod/iamPolicy/user:ops@acme.test",
+        "name": "user:ops@acme.test",
+        "type": "GcpIamBinding"
+      }
+    ],
+    "unmapped": {
+      "compliance": {
+        "CIS-GCP-2.0": ["1.5"]
+      }
+    }
+  },
+  {
+    "class_uid": 2004,
+    "severity_id": 1,
+    "status_code": "MANUAL",
+    "metadata": {
+      "version": "1.3.0",
+      "event_code": "iam_support_role_created",
+      "product": {
+        "name": "Prowler"
+      }
+    },
+    "finding_info": {
+      "uid": "prowler-aws-iam_support_role_created-111122223333-global",
+      "title": "Ensure a support role has been created to manage incidents with AWS Support"
+    },
+    "cloud": {
+      "provider": "AWS"
+    }
+  }
+]

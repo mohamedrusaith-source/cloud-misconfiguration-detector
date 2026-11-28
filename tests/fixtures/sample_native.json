@@ -1,0 +1,32 @@
+[
+  {
+    "cloud": "AWS",
+    "service": "S3",
+    "resource": "arn:aws:s3:::acme-legacy-bucket",
+    "rule_id": "AWS-S3-001",
+    "severity": "HIGH",
+    "message": "Public access block not fully enabled",
+    "remediation": "Enable all S3 public access block settings at the bucket or account level to prevent public exposure.",
+    "timestamp": "2026-11-28T00:00:00Z"
+  },
+  {
+    "cloud": "Azure",
+    "service": "Storage",
+    "resource": "stacmelegacy",
+    "rule_id": "AZ-STG-002",
+    "severity": "MEDIUM",
+    "message": "HTTPS not enforced on storage account",
+    "remediation": "Require secure transfer over HTTPS.",
+    "timestamp": "2026-11-28T00:00:00Z"
+  },
+  {
+    "cloud": "GCP",
+    "service": "Firewall",
+    "resource": "projects/acme-gcp-prod/global/firewalls/allow-ssh-world",
+    "rule_id": "GCP-FW-001",
+    "severity": "HIGH",
+    "message": "Firewall rule allows 0.0.0.0/0 on critical ports",
+    "remediation": "Restrict source ranges in ingress firewall rules.",
+    "timestamp": "2026-11-28T00:00:00Z"
+  }
+]
